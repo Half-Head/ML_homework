@@ -2,6 +2,9 @@
 /hw1/hw1_train.jsonl
 /hw1/__pycache__/
 /hw1/predictions.csv
+/hw2/__pycache__/
+/hw2/solution/
+/hw2/predictions.csv
 
 hw1/test_split.txt
 hw1/val_split.txt
@@ -18,3 +21,10 @@ hw1/val_split_ver3.txt
 hw1/train_split_ver3.txt
 hw1/hidden_labels.jsonl
 hw1/hidden_topic_metrics.csv
+
+hw3/data/train_pic/
+hw3/data/testset/
+hw3/src/baseline_naive.csv
+hw3/data/train_idx.txt
+hw3/data/val_idx.txt
+hw3/src/__pycache__/

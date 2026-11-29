@@ -26,8 +26,7 @@ from sklearn.metrics import (adjusted_rand_score, f1_score, accuracy_score, bala
 from scipy.sparse.csgraph import connected_components 
 from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.neighbors import NearestNeighbors # не классификатор, возвращает соседей
-
+from sklearn.neighbors import NearestNeighbors
 
 try:
     stopwords.words("english")
