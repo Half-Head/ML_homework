@@ -1,0 +1,4 @@
+{"SEED": 42, 
+"VAL_FRACTION": 0.2,
+"BATCH_SIZE": 64,
+"IMAGE_SIZE": [96, 96]}
