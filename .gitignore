@@ -28,3 +28,5 @@ hw3/src/baseline_naive.csv
 hw3/data/train_idx.txt
 hw3/data/val_idx.txt
 hw3/src/__pycache__/
+hw3/src/submission_final_20e.csv
+hw3/src/submission_final1.csv

@@ -124,4 +124,51 @@ def make_dataloaders(project_dir=None):
         generator=torch.Generator().manual_seed(config["SEED"]),
     )
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
-    return train_loader, val_loader, class_names, mean, std
+    train_full = SIMPSONDataset(
+        image_dir=image_dir,
+        image_ids=sorted(label_by_id),
+        label_by_id=label_by_id,
+        transform=transform,
+    )
+
+    return train_loader, val_loader, class_names, mean, std, train_full
+
+
+@torch.inference_mode()
+def make_submission(
+    model, test_dir, template_csv, output_csv, class_names, transform, batch_size=64):
+    test_dir = Path(test_dir)
+    output_csv = Path(output_csv)
+
+    with Path(template_csv).open(encoding="utf-8-sig", newline="") as file:
+        image_ids = [row["Id"] for row in csv.DictReader(file)]
+
+    if not image_ids or len(image_ids) != len(set(image_ids)):
+        raise ValueError("В шаблоне должны быть уникальные Id")
+    if batch_size < 1:
+        raise ValueError("batch_size должен быть больше нуля")
+
+    device = next(model.parameters()).device
+    model.eval()
+    rows = []
+
+    for start in range(0, len(image_ids), batch_size):
+        batch_ids = image_ids[start : start + batch_size]
+        images = []
+
+        for image_id in batch_ids:
+            with Image.open(test_dir / image_id) as image:
+                images.append(transform(image.convert("RGB")))
+
+        logits = model(torch.stack(images).to(device))
+        predictions = logits.argmax(dim=1).cpu().tolist()
+
+        for image_id, class_index in zip(batch_ids, predictions):
+            rows.append((image_id, class_names[class_index]))
+
+    with output_csv.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Id", "Expected"])
+        writer.writerows(rows)
+
+    return output_csv
