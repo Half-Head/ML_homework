@@ -32,6 +32,79 @@ class SIMPSONDataset(Dataset):
         return self.transform(image), self.labels[index]
 
 
+class AugmentedSimpsonDataset(SIMPSONDataset):
+    """Keep the original and five sampled recipes for each input image."""
+
+    def __init__(self, dataset, image_size, *, seed=42):
+        base_transform, self.normalize = dataset.transform.transforms
+        variants = self._make_variants(image_size, self.normalize.mean)
+        self.variant_names = tuple(variants)
+        self.variants = tuple(variants.values())
+        self.variants_per_image = 6
+
+        augmentation_indices = range(1, len(self.variants))
+        self.variant_indices = []
+        image_ids = []
+        for image_id in dataset.image_ids:
+            rng = random.Random(f"{seed}:{image_id}")
+            selected = rng.sample(augmentation_indices, k=self.variants_per_image - 1)
+            self.variant_indices.extend((0, *selected))
+            image_ids.extend([image_id] * self.variants_per_image)
+
+        label_by_id = dict(zip(dataset.image_ids, dataset.labels.tolist(), strict=True))
+        super().__init__(dataset.image_dir, image_ids, label_by_id, base_transform)
+
+    @staticmethod
+    def _make_variants(image_size, fill):
+        interpolation = v2.InterpolationMode.BILINEAR
+        brightness_contrast = v2.ColorJitter(brightness=0.20, contrast=0.20)
+        saturation_hue = v2.ColorJitter(saturation=0.20, hue=0.04)
+        blur = v2.GaussianBlur(kernel_size=3, sigma=(0.2, 1.0))
+        noise = v2.GaussianNoise(sigma=0.03)
+        shift = v2.RandomAffine(
+            degrees=0, translate=(0.08, 0.08), interpolation=interpolation, fill=fill
+        )
+        shift_scale = v2.RandomAffine(
+            degrees=0, translate=(0.08, 0.08), scale=(0.90, 1.10),
+            interpolation=interpolation, fill=fill,
+        )
+        flip_rotate = v2.Compose([
+            v2.RandomHorizontalFlip(p=1.0),
+            v2.RandomRotation(degrees=10, interpolation=interpolation, fill=fill),
+        ])
+        erase = v2.RandomErasing(
+            p=1.0, scale=(0.02, 0.08), ratio=(0.5, 2.0), value=fill
+        )
+        crop = v2.RandomResizedCrop(
+            image_size, scale=(0.80, 1.0), ratio=(0.90, 1.10), antialias=True
+        )
+
+        return {
+            "original": v2.Identity(),
+            "brightness_contrast": brightness_contrast,
+            "saturation_hue": saturation_hue,
+            "blur": blur,
+            "noise": noise,
+            "brightness_contrast+saturation_hue": v2.Compose([brightness_contrast, saturation_hue]),
+            "brightness_contrast+blur": v2.Compose([brightness_contrast, blur]),
+            "brightness_contrast+noise": v2.Compose([brightness_contrast, noise]),
+            "brightness_contrast+saturation_hue+blur": v2.Compose([brightness_contrast, saturation_hue, blur]),
+            "brightness_contrast+saturation_hue+noise": v2.Compose([brightness_contrast, saturation_hue, noise]),
+            "shift": shift,
+            "shift+scale": shift_scale,
+            "flip+rotate": flip_rotate,
+            "erase": erase,
+            "crop": crop,
+            "brightness_contrast+shift+scale": v2.Compose([shift_scale, brightness_contrast]),
+            "saturation_hue+crop+blur": v2.Compose([crop, saturation_hue, blur]),
+            "saturation_hue+crop+noise": v2.Compose([crop, saturation_hue, noise]),
+        }
+
+    def __getitem__(self, index):
+        image, label = super().__getitem__(index)
+        variant = self.variants[self.variant_indices[index]]
+        return self.normalize(variant(image)), label
+
 def channel_statistics(loader):
     channel_sum = torch.zeros(3, dtype=torch.float64)
     channel_sum_sq = torch.zeros_like(channel_sum)
