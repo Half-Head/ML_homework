@@ -4,8 +4,9 @@ from pathlib import Path
 import random
 
 import matplotlib.pyplot as plt
+import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
@@ -16,7 +17,7 @@ def read_ids(filename):
 
 class SIMPSONDataset(Dataset):
     def __init__(self, image_dir, image_ids, label_by_id, transform):
-        self.image_dir = image_dir
+        self.image_dir = Path(image_dir)
         self.image_ids = image_ids
         self.transform = transform
         self.labels = torch.tensor([label_by_id[image_id] for image_id in image_ids], dtype=torch.long)
@@ -33,14 +34,16 @@ class SIMPSONDataset(Dataset):
 
 
 class AugmentedSimpsonDataset(SIMPSONDataset):
-    """Keep the original and five sampled recipes for each input image."""
+    """Keep the original and a fixed set of sampled recipes per input image."""
 
-    def __init__(self, dataset, image_size, *, seed=42):
+    def __init__(self, dataset, image_size, *, seed=42, augmentations_per_image=5):
         base_transform, self.normalize = dataset.transform.transforms
         variants = self._make_variants(image_size, self.normalize.mean)
         self.variant_names = tuple(variants)
         self.variants = tuple(variants.values())
-        self.variants_per_image = 6
+        if not 0 <= augmentations_per_image < len(self.variants):
+            raise ValueError("Число аугментаций должно быть от 0 до числа доступных рецептов.")
+        self.variants_per_image = 1 + augmentations_per_image
 
         augmentation_indices = range(1, len(self.variants))
         self.variant_indices = []
@@ -105,6 +108,100 @@ class AugmentedSimpsonDataset(SIMPSONDataset):
         variant = self.variants[self.variant_indices[index]]
         return self.normalize(variant(image)), label
 
+
+class BIGSimpsonsBLACKDataset(SIMPSONDataset):
+    def __init__(self, image_dir, image_ids, label_by_id, canvas_size):
+        self.canvas_size = canvas_size
+        transform = v2.Compose([
+            self.pad_image,
+            v2.ToImage(),
+            v2.ToDtype(torch.float32, scale=True),
+        ])
+        super().__init__(image_dir, image_ids, label_by_id, transform)
+
+    def pad_image(self, image):
+        width, height = image.size
+        canvas_width, canvas_height = self.canvas_size
+        if width > canvas_width or height > canvas_height:
+            raise ValueError(f"Изображение {image.size} больше холста {self.canvas_size}")
+
+        left = (canvas_width - width) // 2
+        top = (canvas_height - height) // 2
+        canvas = Image.new("RGB", self.canvas_size, color=(0, 0, 0))
+        canvas.paste(image, (left, top))
+        return canvas
+
+
+def max_image_size(image_dir, image_ids):
+    image_dir = Path(image_dir)
+    max_width = max_height = 0
+    for image_id in image_ids:
+        with Image.open(image_dir / f"{image_id}.jpg") as image:
+            width, height = image.size
+        max_width = max(max_width, width)
+        max_height = max(max_height, height)
+    return max_width, max_height
+
+
+class SimpsonsDatasetAdaptivePad(SIMPSONDataset):
+    border_width = 32
+
+    def __init__(self, image_dir, image_ids, label_by_id, mean, std):
+        self.resize = v2.Compose([
+            v2.ToImage(),
+            v2.Resize((96, 96), antialias=True),
+            v2.ToPILImage(),
+        ])
+        transform = v2.Compose([
+            self.pad_image,
+            v2.ToImage(),
+            v2.ToDtype(torch.float32, scale=True),
+            v2.Normalize(mean=mean, std=std),
+        ])
+        super().__init__(image_dir, image_ids, label_by_id, transform)
+
+    @staticmethod
+    def select_frame_color(center):
+        pixels = np.asarray(center).reshape(-1, 3)
+        hsv = np.asarray(center.convert("HSV"), dtype=np.float32).reshape(-1, 3)
+        hue, saturation, value = hsv.T
+        hue *= 360 / 255
+        saturation /= 255
+        value /= 255
+
+        yellow = (hue >= 40) & (hue <= 75) & (saturation >= 0.30) & (value >= 0.35)
+        red = ((hue <= 15) | (hue >= 345)) & (saturation >= 0.35) & (value >= 0.35)
+        brown = (
+            (hue >= 10) & (hue <= 45) & (saturation >= 0.25)
+            & (value >= 0.15) & (value < 0.75)
+        )
+
+        for mask in (yellow, red, brown):
+            if np.count_nonzero(mask) > 10:
+                selected_pixels = pixels[mask]
+                break
+        else:
+            _, groups, counts = np.unique(
+                pixels // 16, axis=0, return_inverse=True, return_counts=True
+            )
+            ranked_groups = np.argsort(-counts, kind="stable")
+            group = ranked_groups[1] if ranked_groups.size > 1 else ranked_groups[0]
+            selected_pixels = pixels[groups == group]
+
+        return tuple(int(channel) for channel in np.rint(selected_pixels.mean(axis=0)))
+
+    def pad_image(self, image):
+        resized = self.resize(image)
+        center = resized.crop((36, 36, 60, 60))
+        color = self.select_frame_color(center)
+
+        return ImageOps.expand(resized, border=self.border_width, fill=color)
+
+
+class SimpsonsDatasetAdaptivePad16(SimpsonsDatasetAdaptivePad):
+    border_width = 16
+
+
 def channel_statistics(loader):
     channel_sum = torch.zeros(3, dtype=torch.float64)
     channel_sum_sq = torch.zeros_like(channel_sum)
@@ -153,6 +250,27 @@ def show_samples(dataset, class_names, mean, std, count=12, seed=42):
     plt.show()
 
 
+def load_config(project_dir=None):
+    project_dir = Path(__file__).resolve().parents[1] if project_dir is None else Path(project_dir)
+    with (project_dir / "configs" / "config.json").open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+def make_base_transform(image_size):
+    return v2.Compose([
+        v2.ToImage(),
+        v2.Resize(image_size, antialias=True),
+        v2.ToDtype(torch.float32, scale=True),
+    ])
+
+
+def make_image_transform(image_size, mean, std):
+    return v2.Compose([
+        make_base_transform(image_size),
+        v2.Normalize(mean=mean, std=std),
+    ])
+
+
 def make_dataloaders(project_dir=None):
     if project_dir is None:
         project_dir = Path(__file__).resolve().parents[1]
@@ -160,8 +278,7 @@ def make_dataloaders(project_dir=None):
     data_dir = project_dir / "data"
     image_dir = data_dir / "train_pic"
 
-    with (project_dir / "configs" / "config.json").open(encoding="utf-8") as file:
-        config = json.load(file)
+    config = load_config(project_dir)
 
     with (data_dir / "train_labels.csv").open(encoding="utf-8", newline="") as file:
         class_by_id = {
@@ -178,16 +295,12 @@ def make_dataloaders(project_dir=None):
     val_ids = read_ids(data_dir / "val_idx.txt")
     batch_size = config["BATCH_SIZE"]
 
-    base_transform = v2.Compose([
-        v2.ToImage(),
-        v2.Resize(config["IMAGE_SIZE"], antialias=True),
-        v2.ToDtype(torch.float32, scale=True),
-    ])
+    base_transform = make_base_transform(config["IMAGE_SIZE"])
     train_for_stats = SIMPSONDataset(image_dir, train_ids, label_by_id, base_transform)
     stats_loader = DataLoader(train_for_stats, batch_size=batch_size, shuffle=False)
     mean, std = channel_statistics(stats_loader)
 
-    transform = v2.Compose([base_transform, v2.Normalize(mean=mean, std=std)])
+    transform = make_image_transform(config["IMAGE_SIZE"], mean, std)
     train_dataset = SIMPSONDataset(image_dir, train_ids, label_by_id, transform)
     val_dataset = SIMPSONDataset(image_dir, val_ids, label_by_id, transform)
     train_loader = DataLoader(
@@ -205,6 +318,25 @@ def make_dataloaders(project_dir=None):
     )
 
     return train_loader, val_loader, class_names, mean, std, train_full
+
+
+
+def make_augmented_full_loader(project_dir=None):
+    config = load_config(project_dir)
+    _, _, class_names, mean, std, train_full = make_dataloaders(project_dir)
+    train_full_augmented = AugmentedSimpsonDataset(
+        train_full,
+        image_size=config["IMAGE_SIZE"],
+        seed=config["SEED"],
+        augmentations_per_image=config["AUGMENTATIONS_PER_IMAGE"],
+    )
+    loader = DataLoader(
+        train_full_augmented,
+        batch_size=config["BATCH_SIZE"],
+        shuffle=True,
+        generator=torch.Generator().manual_seed(config["SEED"]),
+    )
+    return loader, class_names, mean, std
 
 
 @torch.inference_mode()
