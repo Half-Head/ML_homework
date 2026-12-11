@@ -1,0 +1,462 @@
+{
+  "geometry": {
+    "cfg": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3
+    },
+    "result": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3,
+      "val_f1": 0.8538332935275854,
+      "seconds": 953.2389144000008,
+      "params": 542634
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.911852764119978,
+        "val_loss": 1.342662654003893,
+        "val_acc": 0.6293288750895629,
+        "val_f1": 0.6293288750895629
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.9552180371764515,
+        "val_loss": 0.9134548178486702,
+        "val_acc": 0.7489849534272749,
+        "val_f1": 0.7489849534272749
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6244198777246768,
+        "val_loss": 0.6606343034516948,
+        "val_acc": 0.8218294721757822,
+        "val_f1": 0.8218294721757822
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.48823746638190785,
+        "val_loss": 0.5808400195283254,
+        "val_acc": 0.8433245760687843,
+        "val_f1": 0.8433245760687843
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.3630947730772239,
+        "val_loss": 0.5784105082841713,
+        "val_acc": 0.8538332935275854,
+        "val_f1": 0.8538332935275854
+      }
+    ]
+  },
+  "color_only": {
+    "cfg": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "color_only",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3
+    },
+    "result": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "color_only",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3,
+      "val_f1": 0.8590876522569859,
+      "seconds": 923.912756400001,
+      "params": 542634
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.949868369824297,
+        "val_loss": 1.4278177414414193,
+        "val_acc": 0.6085502746596608,
+        "val_f1": 0.6085502746596608
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.9859792063888876,
+        "val_loss": 0.8237037109195517,
+        "val_acc": 0.7711965607833772,
+        "val_f1": 0.7711965607833772
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6589029912839994,
+        "val_loss": 0.6732898240218107,
+        "val_acc": 0.8129925961308813,
+        "val_f1": 0.8129925961308813
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.49901127021109265,
+        "val_loss": 0.5917731819330493,
+        "val_acc": 0.8368760449008837,
+        "val_f1": 0.8368760449008837
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.38701943382949144,
+        "val_loss": 0.540659567607682,
+        "val_acc": 0.8590876522569859,
+        "val_f1": 0.8590876522569859
+      }
+    ]
+  },
+  "geometry_crop_blur": {
+    "cfg": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_crop_blur",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3
+    },
+    "result": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_crop_blur",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3,
+      "val_f1": 0.8669691903510867,
+      "seconds": 951.5934536999994,
+      "params": 542634
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.9027153846224616,
+        "val_loss": 1.465994374462207,
+        "val_acc": 0.6035347504179603,
+        "val_f1": 0.6035347504179603
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.9408169582427308,
+        "val_loss": 0.9265852551885058,
+        "val_acc": 0.729161690948173,
+        "val_f1": 0.729161690948173
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6191544619694345,
+        "val_loss": 0.6619363851242029,
+        "val_acc": 0.8132314306185813,
+        "val_f1": 0.8132314306185813
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.47408245806906074,
+        "val_loss": 0.562623683239527,
+        "val_acc": 0.8509672796751852,
+        "val_f1": 0.8509672796751852
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.370095127470634,
+        "val_loss": 0.5293632549860325,
+        "val_acc": 0.8669691903510867,
+        "val_f1": 0.8669691903510867
+      }
+    ]
+  },
+  "geometry_color": {
+    "cfg": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_color",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3
+    },
+    "result": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_color",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3,
+      "val_f1": 0.8633866730355864,
+      "seconds": 1046.7846159,
+      "params": 542634
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.9806851953726863,
+        "val_loss": 1.7968617225849233,
+        "val_acc": 0.5538571769763554,
+        "val_f1": 0.5538571769763554
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.0232296649315236,
+        "val_loss": 0.8818280716798799,
+        "val_acc": 0.7501791258657751,
+        "val_f1": 0.7501791258657751
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6984591829901615,
+        "val_loss": 1.0122003170366016,
+        "val_acc": 0.7432529257224744,
+        "val_f1": 0.7432529257224744
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.5400418927740069,
+        "val_loss": 0.5654384898262489,
+        "val_acc": 0.8454740864580845,
+        "val_f1": 0.8454740864580845
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.42428049694343567,
+        "val_loss": 0.5346932872428739,
+        "val_acc": 0.8633866730355864,
+        "val_f1": 0.8633866730355864
+      }
+    ]
+  },
+  "geometry_crop_blur_color": {
+    "cfg": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_crop_blur_color",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3
+    },
+    "result": {
+      "base_ch": 32,
+      "n_blocks": 6,
+      "wd": 0.01,
+      "opt": "Lion",
+      "lr": 0.003,
+      "block_layers": [
+        "Conv2d",
+        "BatchNorm2d",
+        "ReLU",
+        "MaxPool2d"
+      ],
+      "head_layers": [
+        "AdaptiveAvgPool2d",
+        "Flatten",
+        "Linear"
+      ],
+      "dropout_block": 0.0,
+      "dropout_head": 0.0,
+      "image_size": 128,
+      "augmentation": "geometry_crop_blur_color",
+      "rare_below": 100,
+      "extra_per_image": 2,
+      "common_replace_fraction": 0.3,
+      "val_f1": 0.8691187007403869,
+      "seconds": 977.5153711000021,
+      "params": 542634
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.9619311314309216,
+        "val_loss": 1.3366592424650992,
+        "val_acc": 0.6415094339622641,
+        "val_f1": 0.6415094339622641
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.0060651609213045,
+        "val_loss": 0.9069133528041361,
+        "val_acc": 0.7449247671363745,
+        "val_f1": 0.7449247671363745
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6762300445867965,
+        "val_loss": 0.6572852812605995,
+        "val_acc": 0.8206352997372821,
+        "val_f1": 0.8206352997372821
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.5387224575039559,
+        "val_loss": 0.5375616364243323,
+        "val_acc": 0.8614759971339861,
+        "val_f1": 0.8614759971339861
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.4239294557752071,
+        "val_loss": 0.5324382047707863,
+        "val_acc": 0.8691187007403869,
+        "val_f1": 0.8691187007403869
+      }
+    ]
+  }
+}

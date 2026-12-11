@@ -1,0 +1,10 @@
+ipykernel==7.3.0
+lion-pytorch==0.2.5
+matplotlib==3.11.1
+numpy==2.5.3
+pandas==3.0.5
+pillow==12.3.0
+scikit-learn==1.9.0
+torch==2.4.1
+torch-directml==0.2.5.dev240914
+torchvision==0.19.1
